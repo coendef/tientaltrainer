@@ -1,0 +1,436 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>TientalTrainer</title>
+  <style>
+    :root{
+      --bg:#0b1020;
+      --card:#111a33;
+      --muted:#9fb0ff;
+      --text:#eef2ff;
+      --line:#26335c;
+      --ok:#35d07f;
+      --no:#ff6b6b;
+      --btn:#4b6bff;
+      --btn2:#1e2a52;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial; color:var(--text);
+      background: radial-gradient(1000px 700px at 20% 10%, #1b2b6a 0%, rgba(27,43,106,0) 60%),
+                  radial-gradient(900px 600px at 80% 0%, #2b1b6a 0%, rgba(43,27,106,0) 60%),
+                  linear-gradient(180deg, var(--bg), #070a14);
+      min-height:100vh;
+      padding:16px;
+    }
+    .wrap{max-width:980px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+    header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+    h1{margin:0;font-size:28px;letter-spacing:-.02em}
+    .sub{color:rgba(238,242,255,.75);margin-top:4px}
+    .pill{padding:6px 10px;border:1px solid rgba(255,255,255,.14);border-radius:999px;background:rgba(17,26,51,.6);font-size:13px}
+    .stars{display:flex;gap:6px;justify-content:flex-end;margin-top:6px}
+    .star{width:18px;height:18px;opacity:.25}
+    .star.on{opacity:1}
+
+    .card{background:rgba(17,26,51,.75);border:1px solid rgba(255,255,255,.12);border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+    .card .pad{padding:16px}
+
+    .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+    .modes{display:flex;gap:8px;flex-wrap:wrap}
+
+    button{
+      border:0; cursor:pointer; color:var(--text);
+      background:var(--btn2);
+      padding:10px 12px; border-radius:14px;
+      border:1px solid rgba(255,255,255,.12);
+      font-weight:600;
+    }
+    button.primary{background:var(--btn);border-color:rgba(255,255,255,.10)}
+    button.ghost{background:transparent}
+    button:active{transform:translateY(1px)}
+
+    .progress{height:10px;border-radius:999px;background:rgba(255,255,255,.10);overflow:hidden}
+    .bar{height:10px;background:rgba(75,107,255,.75);width:0%}
+
+    .grid{display:grid;grid-template-columns:1fr;gap:14px}
+    @media (min-width:880px){.grid{grid-template-columns:1.15fr .85fr;gap:16px}}
+
+    .somBox{background:rgba(7,10,20,.5);border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:16px}
+    .som{font-size:46px;font-weight:900;text-align:center;letter-spacing:-.02em;margin:8px 0 16px}
+
+    .ans{display:flex;justify-content:center;gap:10px;align-items:center}
+    input{
+      width:120px;height:46px;border-radius:14px;border:1px solid rgba(255,255,255,.18);
+      background:rgba(17,26,51,.6);color:var(--text);text-align:center;font-size:20px;font-weight:800;
+      outline:none;
+    }
+
+    .mini{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+
+    .feedback{margin-top:12px;border-radius:14px;padding:10px 12px;border:1px solid rgba(255,255,255,.14);display:none}
+    .feedback.ok{display:flex;gap:10px;align-items:flex-start;background:rgba(53,208,127,.12);border-color:rgba(53,208,127,.25)}
+    .feedback.no{display:flex;gap:10px;align-items:flex-start;background:rgba(255,107,107,.12);border-color:rgba(255,107,107,.25)}
+
+    .hint{margin-top:10px;border-radius:14px;padding:10px 12px;background:rgba(255,255,255,.06);display:none}
+
+    .panel{display:flex;flex-direction:column;gap:12px}
+    .title{font-weight:800}
+    .muted{color:rgba(238,242,255,.75);font-size:14px}
+
+    .line{margin-top:6px}
+    .lineTop{display:flex;justify-content:space-between;font-size:12px;color:rgba(238,242,255,.7)}
+    .lineTrack{position:relative;height:12px;border-radius:999px;background:rgba(255,255,255,.10);margin-top:6px}
+    .lineFill{position:absolute;left:0;top:0;height:12px;border-radius:999px;background:rgba(75,107,255,.35);width:0%}
+    .dot{position:absolute;top:-10px;transform:translateX(-50%);width:34px;height:34px;border-radius:999px;background:rgba(75,107,255,1);
+      display:flex;align-items:center;justify-content:center;font-weight:900;box-shadow:0 10px 20px rgba(0,0,0,.3)}
+
+    .tenframe{display:grid;grid-template-columns:repeat(5, 1fr);gap:6px;max-width:220px}
+    .cell{height:28px;border-radius:10px;border:1px solid rgba(255,255,255,.14);background:rgba(17,26,51,.25)}
+    .cell.on{background:rgba(75,107,255,.22);border-color:rgba(75,107,255,.35)}
+
+    ul{margin:8px 0 0 18px}
+    li{margin:6px 0}
+
+    .footer{font-size:12px;color:rgba(238,242,255,.65)}
+    a{color:#b8c4ff}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>TientalTrainer</h1>
+        <div class="sub">Sommen over het tiental • voor 6 jaar</div>
+      </div>
+      <div style="text-align:right">
+        <div class="pill" id="streakPill">Reeks: 0</div>
+        <div class="stars" aria-label="Sterren">
+          <svg class="star" viewBox="0 0 24 24"><path fill="currentColor" d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+          <svg class="star" viewBox="0 0 24 24"><path fill="currentColor" d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+          <svg class="star" viewBox="0 0 24 24"><path fill="currentColor" d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+          <svg class="star" viewBox="0 0 24 24"><path fill="currentColor" d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+          <svg class="star" viewBox="0 0 24 24"><path fill="currentColor" d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+        </div>
+      </div>
+    </header>
+
+    <section class="card">
+      <div class="pad" style="display:flex;flex-direction:column;gap:14px">
+        <div class="row">
+          <div>
+            <div class="muted">Oefening</div>
+            <div class="title" id="subtitle">Maak het tiental (10) compleet.</div>
+          </div>
+          <div class="modes" role="tablist" aria-label="Oefenmodus">
+            <button class="primary" id="mAanvullen">Aanvullen tot 10</button>
+            <button id="mOptellen">Optellen over 10</button>
+            <button id="mAftrekken">Aftrekken over 10</button>
+          </div>
+        </div>
+
+        <div>
+          <div class="row">
+            <div class="muted" id="mission">Missie: 0/10</div>
+            <button class="ghost" id="reset">Opnieuw</button>
+          </div>
+          <div class="progress" aria-label="Voortgang">
+            <div class="bar" id="bar"></div>
+          </div>
+        </div>
+
+        <div class="grid">
+          <div>
+            <div class="row">
+              <div class="muted">Som</div>
+              <button id="read">Voorlezen</button>
+            </div>
+
+            <div class="somBox">
+              <div class="som" id="prompt">7 + ? = 10</div>
+
+              <div class="ans">
+                <input id="answer" inputmode="numeric" pattern="[0-9]*" aria-label="Antwoord" />
+                <button class="primary" id="check">Check</button>
+              </div>
+
+              <div class="mini" style="margin-top:10px">
+                <button class="ghost" id="hintBtn">Hint</button>
+                <button class="ghost" id="newBtn">Nieuwe som</button>
+              </div>
+
+              <div class="feedback" id="feedback"></div>
+              <div class="hint" id="hint"></div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="card"><div class="pad">
+              <div class="row">
+                <div class="title">Getallenlijn</div>
+                <div class="pill">0–20</div>
+              </div>
+
+              <div class="line">
+                <div class="lineTop"><span>0</span><span>20</span></div>
+                <div class="lineTrack">
+                  <div class="lineFill" id="lineFill"></div>
+                  <div class="dot" id="dot">7</div>
+                </div>
+              </div>
+
+              <div class="muted" id="lineText" style="margin-top:10px">Start bij 7 en tel erbij.</div>
+            </div></div>
+
+            <div class="card"><div class="pad">
+              <div class="row">
+                <div class="title">Tien-vakje</div>
+                <div class="pill">10</div>
+              </div>
+              <div style="display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:10px">
+                <div>
+                  <div class="muted" style="margin-bottom:8px">Vul tot 10:</div>
+                  <div class="tenframe" id="tenframe"></div>
+                </div>
+                <div class="muted">Tip: maak eerst <b>10</b>.</div>
+              </div>
+            </div></div>
+
+            <div class="card"><div class="pad">
+              <div class="title">Leerkracht-tip</div>
+              <ul class="muted">
+                <li>Laat kinderen hardop zeggen: “Eerst naar 10, dan verder.”</li>
+                <li>Begin met <b>Aanvullen tot 10</b> en stap dan over.</li>
+                <li>Speel om de beurt: kind – leerkracht – kind.</li>
+              </ul>
+            </div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="footer">Voorlezen gebruikt de apparaatstem (als beschikbaar). Je kunt dit bestand gratis hosten via GitHub Pages of Netlify.</div>
+  </div>
+
+<script>
+  // ---------- Helpers ----------
+  const $ = (id) => document.getElementById(id);
+  const goal = 10;
+
+  function randInt(min, max){
+    return Math.floor(Math.random()*(max-min+1))+min;
+  }
+
+  function speakNL(text){
+    try{
+      const synth = window.speechSynthesis;
+      if(!synth) return;
+      synth.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'nl-NL';
+      u.rate = 0.95;
+      u.pitch = 1.1;
+      synth.speak(u);
+    }catch(e){}
+  }
+
+  function makeProblem(mode){
+    if(mode === 'aanvullen'){
+      const a = randInt(0,9);
+      const b = 10-a;
+      return {
+        mode,a,b,op:'+',
+        prompt: `${a} + ? = 10`,
+        answer: b,
+        hint: `Denk aan 10. Van ${a} naar 10 is nog …`,
+        say: `Hoeveel moet erbij? ${a} plus wat is tien?`
+      };
+    }
+    if(mode === 'optellen'){
+      const a = randInt(6,9);
+      const b = randInt(2,11);
+      const sum = a+b;
+      if(sum<=10 || sum>20) return makeProblem(mode);
+      const toTen = 10-a;
+      return {
+        mode,a,b,op:'+',
+        prompt: `${a} + ${b} = ?`,
+        answer: sum,
+        hint: `Maak eerst 10: ${a} + ${toTen} = 10. Dan blijft er nog ${b-toTen} over.` ,
+        say: `${a} plus ${b}.`
+      };
+    }
+    // aftrekken
+    const a = randInt(11,20);
+    const b = randInt(2,11);
+    const diff = a-b;
+    if(diff>=10 || diff<0) return makeProblem(mode);
+    const toTen = a-10;
+    return {
+      mode,a,b,op:'−',
+      prompt: `${a} − ${b} = ?`,
+      answer: diff,
+      hint: `Ga eerst naar 10: ${a} − ${toTen} = 10. Dan nog ${b-toTen} eraf.`,
+      say: `${a} min ${b}.`
+    };
+  }
+
+  // ---------- State ----------
+  let mode = 'aanvullen';
+  let problem = makeProblem(mode);
+  let streak = 0;
+  let stars = 0;
+  let done = 0;
+  let hintOpen = false;
+
+  // ---------- UI updates ----------
+  function setModeUI(){
+    $('mAanvullen').classList.toggle('primary', mode==='aanvullen');
+    $('mOptellen').classList.toggle('primary', mode==='optellen');
+    $('mAftrekken').classList.toggle('primary', mode==='aftrekken');
+
+    $('subtitle').textContent =
+      mode==='aanvullen' ? 'Maak het tiental (10) compleet.' :
+      mode==='optellen' ? 'Maak eerst 10, tel dan verder.' :
+      'Ga eerst terug naar 10, dan verder.';
+  }
+
+  function setStarsUI(){
+    $('streakPill').textContent = `Reeks: ${streak}`;
+    const nodes = document.querySelectorAll('.star');
+    nodes.forEach((n,i)=> n.classList.toggle('on', i < stars));
+  }
+
+  function setProgressUI(){
+    $('mission').textContent = `Missie: ${done}/${goal}`;
+    const pct = Math.min(100, Math.round((done/goal)*100));
+    $('bar').style.width = pct + '%';
+  }
+
+  function setProblemUI(){
+    $('prompt').textContent = problem.prompt;
+    $('dot').textContent = String(problem.a);
+
+    // number line 0–20
+    const pct = (problem.a/20)*100;
+    $('lineFill').style.width = pct + '%';
+    $('dot').style.left = pct + '%';
+    $('lineText').textContent = `Start bij ${problem.a}` + (problem.op==='+' ? ' en tel erbij.' : ' en haal eraf.');
+
+    // tenframe (use a as fill for visual anchor)
+    const filled = Math.max(0, Math.min(10, problem.a));
+    const tf = $('tenframe');
+    tf.innerHTML='';
+    for(let i=0;i<10;i++){
+      const d=document.createElement('div');
+      d.className = 'cell' + (i<filled ? ' on' : '');
+      tf.appendChild(d);
+    }
+
+    // feedback/hint reset
+    setFeedback(null);
+    setHint(false);
+    $('answer').value='';
+    $('answer').focus();
+  }
+
+  function setFeedback(obj){
+    const el = $('feedback');
+    if(!obj){
+      el.className='feedback';
+      el.style.display='none';
+      el.textContent='';
+      return;
+    }
+    el.className = 'feedback ' + (obj.type==='ok' ? 'ok' : 'no');
+    el.style.display='flex';
+    el.textContent = obj.text;
+  }
+
+  function setHint(open){
+    hintOpen = open;
+    const el = $('hint');
+    if(!open){
+      el.style.display='none';
+      el.textContent='';
+      $('hintBtn').textContent='Hint';
+      return;
+    }
+    el.style.display='block';
+    el.innerHTML = `<div style="font-weight:800;margin-bottom:6px">Hint</div><div class="muted">${problem.hint}</div>`;
+    $('hintBtn').textContent='Verberg hint';
+  }
+
+  function newProblem(){
+    problem = makeProblem(mode);
+    setProblemUI();
+  }
+
+  function resetSession(){
+    streak=0; stars=0; done=0;
+    setStarsUI();
+    setProgressUI();
+    newProblem();
+  }
+
+  function submit(){
+    const raw = String($('answer').value||'').replace(/[^0-9-]/g,'');
+    const n = Number(raw);
+    if(!Number.isFinite(n)){
+      setFeedback({type:'no', text:'Vul een getal in 😊'});
+      return;
+    }
+
+    if(n === problem.answer){
+      streak += 1;
+      done += 1;
+      if(streak % 2 === 0) stars = Math.min(5, stars+1);
+      setStarsUI();
+      setProgressUI();
+      setFeedback({type:'ok', text:'Goed zo! 🎉'});
+      speakNL('Goed zo!');
+
+      setTimeout(()=>{
+        if(done >= goal){
+          speakNL('Knap! Je hebt de missie gehaald.');
+          setFeedback({type:'ok', text:'🏆 Missie gehaald! Nog een ronde?'});
+          streak=0; stars=0; done=0;
+          setStarsUI();
+          setProgressUI();
+          problem = makeProblem(mode);
+          setProblemUI();
+        }else{
+          newProblem();
+        }
+      }, 850);
+    } else {
+      streak = 0;
+      setStarsUI();
+      setFeedback({type:'no', text:`Bijna! Het goede antwoord is ${problem.answer}. Probeer de volgende.`});
+      speakNL('Bijna!');
+      setTimeout(()=> newProblem(), 1250);
+    }
+  }
+
+  // ---------- Events ----------
+  $('mAanvullen').addEventListener('click', ()=>{ mode='aanvullen'; setModeUI(); newProblem(); });
+  $('mOptellen').addEventListener('click', ()=>{ mode='optellen'; setModeUI(); newProblem(); });
+  $('mAftrekken').addEventListener('click', ()=>{ mode='aftrekken'; setModeUI(); newProblem(); });
+
+  $('check').addEventListener('click', submit);
+  $('answer').addEventListener('keydown', (e)=>{ if(e.key==='Enter') submit(); });
+
+  $('newBtn').addEventListener('click', newProblem);
+  $('reset').addEventListener('click', resetSession);
+  $('hintBtn').addEventListener('click', ()=> setHint(!hintOpen));
+  $('read').addEventListener('click', ()=> speakNL(problem.say));
+
+  // ---------- Init ----------
+  setModeUI();
+  setStarsUI();
+  setProgressUI();
+  setProblemUI();
+</script>
+</body>
+</html>
